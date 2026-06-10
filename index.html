@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0e0f11;
+        --surface: #161719;
+        --surface2: #1e2022;
+        --border: #2a2c30;
+        --border-subtle: #222426;
+        --text: #f0f0ee;
+        --text-2: #9a9b9c;
+        --text-3: #5a5c60;
+        --accent: #799912;
+        --accent-dim: rgba(121, 153, 18, 0.15);
+        --danger: #ff5e5e;
+        --danger-dim: rgba(255, 94, 94, 0.12);
+        --warn: #ffb347;
+        --warn-dim: rgba(255, 179, 71, 0.12);
+        --ok: #4affa0;
+        --ok-dim: rgba(74, 255, 160, 0.1);
+        --blue: #60a8f0;
+        --mono: "JetBrains Mono", monospace;
+        --sans: "Syne", sans-serif;
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 14px;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        padding: 0;
+        overflow-x: hidden;
+      }
+      .shell {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+
+      .header {
+        margin-bottom: 2.5rem;
+        position: relative;
+      }
+      .header::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        left: -80px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(200, 240, 74, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .header-eyebrow {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .header-eyebrow::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--accent);
+        opacity: 0.6;
+      }
+      .header h1 {
+        font-size: clamp(1.8rem, 5vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+      .header h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .header-sub {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--text-3);
+        max-width: 420px;
+        line-height: 1.6;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 14px;
+        transition: border-color 0.2s;
+      }
+      .card:hover {
+        border-color: #353840;
+      }
+      .card-title {
+        font-size: 10px;
+        font-family: var(--mono);
+        color: var(--text-3);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .field-label {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--text-3);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .field-label-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+      .badge {
+        font-size: 9px;
+        padding: 2px 7px;
+        border-radius: 99px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+      .badge-user {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .badge-auto {
+        background: var(--surface2);
+        color: var(--text-3);
+      }
+
+      .field input,
+      .field select {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 9px 10px;
+        width: 100%;
+        min-width: 0;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+        -moz-appearance: textfield;
+      }
+      .field input::-webkit-inner-spin-button,
+      .field input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+      }
+      .field input:focus,
+      .field select:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: #1a1c1e;
+        box-shadow: 0 0 0 3px rgba(200, 240, 74, 0.08);
+      }
+      .field input.computed {
+        color: var(--text-2);
+        font-style: italic;
+        border-style: dashed;
+        border-color: var(--border-subtle);
+      }
+      .field input.computed:focus {
+        border-style: solid;
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .field select option {
+        background: #1e2022;
+        color: var(--text);
+      }
+      .clear-btn {
+        font-size: 10px;
+        font-family: var(--mono);
+        color: var(--text-3);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: underline;
+        display: none;
+        align-self: flex-start;
+        transition: color 0.15s;
+      }
+      .field:hover .clear-btn {
+        display: block;
+      }
+      .clear-btn:hover {
+        color: var(--accent);
+      }
+      .hint-box {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-3);
+        margin-top: 14px;
+        min-height: 16px;
+      }
+
+      /* ── TOOLTIP ── */
+      .tip-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .tip-icon {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text-3);
+        font-size: 9px;
+        font-family: var(--mono);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: help;
+        transition:
+          border-color 0.15s,
+          color 0.15s;
+        flex-shrink: 0;
+        line-height: 1;
+      }
+      .tip-icon:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .tip-box {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #252729;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 9px 12px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-2);
+        line-height: 1.5;
+        white-space: normal;
+        width: 220px;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+      .tip-box::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: #252729;
+      }
+      .tip-wrap:hover .tip-box {
+        opacity: 1;
+      }
+
+      /* RESUMO */
+      .resumo-pill {
+        margin-top: 16px;
+        background: var(--accent-dim);
+        border: 1px solid rgba(200, 240, 74, 0.2);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .resumo-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .resumo-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--accent);
+        opacity: 0.7;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .resumo-value {
+        font-family: var(--mono);
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .resumo-divider {
+        width: 1px;
+        height: 32px;
+        background: rgba(200, 240, 74, 0.2);
+      }
+
+      /* TOGGLE */
+      .toggle-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--border-subtle);
+        gap: 12px;
+      }
+      .toggle-row:last-child {
+        border-bottom: none;
+      }
+      .toggle-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .toggle-name {
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .toggle-desc {
+        font-size: 11px;
+        color: var(--text-3);
+        font-family: var(--mono);
+        margin-top: 2px;
+      }
+      .toggle-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .toggle-right input[type="number"] {
+        width: 86px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 6px 8px;
+        -moz-appearance: textfield;
+        transition: border-color 0.15s;
+        min-width: 0;
+      }
+      .toggle-right input[type="number"]:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .toggle-right input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+      .toggle-right input[type="checkbox"] {
+        appearance: none;
+        width: 36px;
+        height: 20px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        position: relative;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        flex-shrink: 0;
+      }
+      .toggle-right input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 12px;
+        height: 12px;
+        background: var(--text-3);
+        border-radius: 50%;
+        transition:
+          transform 0.2s,
+          background 0.2s;
+      }
+      .toggle-right input[type="checkbox"]:checked {
+        background: var(--accent-dim);
+        border-color: var(--accent);
+      }
+      .toggle-right input[type="checkbox"]:checked::after {
+        transform: translateX(16px);
+        background: var(--accent);
+      }
+      .iof-val {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-2);
+      }
+
+      /* IPVA */
+      .ipva-block {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        margin-top: 10px;
+      }
+      .ipva-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ipva-select {
+        flex: 1;
+        min-width: 120px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+      .ipva-select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .ipva-select option {
+        background: #1e2022;
+      }
+      .ipva-custom {
+        width: 86px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 6px 8px;
+        -moz-appearance: textfield;
+      }
+      .ipva-custom:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .ipva-custom::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+      .ipva-preview {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-3);
+      }
+      .ipva-preview span {
+        color: var(--accent);
+      }
+      .ipva-meses-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ipva-meses-label {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-3);
+        white-space: nowrap;
+      }
+      .ipva-meses-input {
+        width: 60px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 5px 8px;
+        -moz-appearance: textfield;
+      }
+      .ipva-meses-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .ipva-meses-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+      .ipva-meses-hint {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-3);
+      }
+      .ipva-meses-hint span {
+        color: var(--warn);
+      }
+
+      /* METRICS */
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+      .metric-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text-3);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .metric-value {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-family: var(--mono);
+        line-height: 1;
+        word-break: break-all;
+      }
+      .metric-sub {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text-3);
+        margin-top: 5px;
+      }
+      .c-danger {
+        color: var(--danger);
+      }
+      .c-warn {
+        color: var(--warn);
+      }
+      .c-ok {
+        color: var(--ok);
+      }
+      .c-accent {
+        color: var(--accent);
+      }
+
+      .breakdown-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-subtle);
+        gap: 10px;
+      }
+      .breakdown-row:last-child {
+        border-bottom: none;
+      }
+      .breakdown-name {
+        font-size: 13px;
+        color: var(--text-2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .breakdown-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .breakdown-val {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      .bar-wrap {
+        height: 3px;
+        background: var(--surface2);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 3px;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .breakdown-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        padding-top: 12px;
+        margin-top: 4px;
+        border-top: 1px solid var(--border);
+        font-family: var(--mono);
+      }
+
+      .chart-area {
+        position: relative;
+        width: 100%;
+        height: 200px;
+      }
+      .legend-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--text-2);
+      }
+      .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .verdict {
+        padding: 14px 18px;
+        border-radius: var(--radius);
+        font-size: 13px;
+        font-family: var(--mono);
+        line-height: 1.6;
+        border-left: 3px solid;
+      }
+      .verdict strong {
+        font-weight: 700;
+      }
+      .verdict.ok {
+        background: var(--ok-dim);
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .verdict.warn {
+        background: var(--warn-dim);
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .verdict.bad {
+        background: var(--danger-dim);
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      .section-sep {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0 14px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text-3);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .section-sep::before,
+      .section-sep::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border-subtle);
+      }
+
+      /* PDF BUTTON */
+      .pdf-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px;
+        background: var(--accent-dim);
+        border: 1px solid rgba(200, 240, 74, 0.3);
+        border-radius: var(--radius-sm);
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+        letter-spacing: 0.05em;
+      }
+      .pdf-btn:hover {
+        background: rgba(200, 240, 74, 0.2);
+        border-color: var(--accent);
+      }
+      .pdf-btn:active {
+        transform: scale(0.99);
+      }
+      .pdf-btn svg {
+        flex-shrink: 0;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .anim {
+        animation: fadeUp 0.35s ease both;
+      }
+      .anim-d1 {
+        animation-delay: 0.05s;
+      }
+      .anim-d2 {
+        animation-delay: 0.1s;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="header">
+        <div class="header-eyebrow">Calculadora financeira</div>
+        <h1>Custo Efetivo <em>Total</em></h1>
+        <p class="header-sub">
+          Descubra o que o banco não te conta. Preencha o que souber — os campos
+          restantes são calculados automaticamente.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">01 — Dados do financiamento</div>
+        <div class="fields-grid">
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">Valor do veículo</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Preço total do carro na nota fiscal ou tabela FIPE. Base para
+                  cálculo do IPVA e do valor financiado.</span
+                ></span
+              >
+              <span class="badge badge-user" id="b-vv">fixado</span>
+            </div>
+            <input type="number" id="f-vv" value="60000" step="1000" />
+            <button class="clear-btn" onclick="clearF('vv')">↩ limpar</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">Entrada (R$)</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Valor pago à vista na compra. Quanto maior a entrada, menor o
+                  financiado e menos juros você paga no total.</span
+                ></span
+              >
+              <span class="badge badge-user" id="b-en">fixado</span>
+            </div>
+            <input type="number" id="f-en" value="12000" step="500" />
+            <button class="clear-btn" onclick="clearF('en')">↩ limpar</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">Valor financiado</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Veículo menos entrada. É sobre este valor que incidem os
+                  juros do banco e o IOF.</span
+                ></span
+              >
+              <span class="badge badge-auto" id="b-fi">calculado</span>
+            </div>
+            <input
+              type="number"
+              id="f-fi"
+              class="computed"
+              placeholder="automático"
+            />
+            <button class="clear-btn" onclick="clearF('fi')">↩ limpar</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">Taxa % a.m.</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Taxa de juros nominal declarada pelo banco, ao mês. Não
+                  confundir com o CET — o CET inclui todas as tarifas e é sempre
+                  maior.</span
+                ></span
+              >
+              <span class="badge badge-user" id="b-tx">fixado</span>
+            </div>
+            <input type="number" id="f-tx" value="1.49" step="0.01" />
+            <button class="clear-btn" onclick="clearF('tx')">↩ limpar</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">N° de parcelas</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Prazo do financiamento em meses. Bancos costumam oferecer até
+                  60 meses para usados e 84 meses para novos.</span
+                ></span
+              >
+              <span class="badge badge-auto" id="b-np">calculado</span>
+            </div>
+            <input
+              type="number"
+              id="f-np"
+              class="computed"
+              placeholder="automático"
+              min="1"
+              max="84"
+            />
+            <button class="clear-btn" onclick="clearF('np')">↩ limpar</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span class="field-label-text">Valor da parcela</span>
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Valor mensal informado pelo banco. Se você preencher este
+                  campo em vez da taxa, a calculadora descobre a taxa real
+                  cobrada.</span
+                ></span
+              >
+              <span class="badge badge-auto" id="b-pa">calculado</span>
+            </div>
+            <input
+              type="number"
+              id="f-pa"
+              class="computed"
+              placeholder="automático"
+            />
+            <button class="clear-btn" onclick="clearF('pa')">↩ limpar</button>
+          </div>
+        </div>
+
+        <div class="resumo-pill" id="resumo-pill" style="display: none">
+          <div class="resumo-item">
+            <span class="resumo-label">Parcelas</span
+            ><span class="resumo-value" id="r-parcelas">—</span>
+          </div>
+          <div class="resumo-divider"></div>
+          <div class="resumo-item">
+            <span class="resumo-label">Total das parcelas</span
+            ><span class="resumo-value" id="r-total-parcelas">—</span>
+          </div>
+          <div class="resumo-divider"></div>
+          <div class="resumo-item">
+            <span class="resumo-label">Total c/ custos</span
+            ><span class="resumo-value" id="r-total-geral">—</span>
+          </div>
+        </div>
+        <div class="hint-box" id="hint-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">02 — Custos adicionais</div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              IOF
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Imposto sobre Operações Financeiras. Obrigatório por lei:
+                  0,38% fixo + 0,0082% por dia sobre o saldo devedor. Calculado
+                  automaticamente.</span
+                ></span
+              >
+            </div>
+            <div class="toggle-desc">
+              Calculado automaticamente — regra BACEN
+            </div>
+          </div>
+          <div class="toggle-right">
+            <span class="iof-val" id="iof-val">—</span
+            ><input type="checkbox" id="c-iof" checked />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              Tarifa de cadastro
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Cobrada uma vez pelo banco para análise e abertura do
+                  cadastro. Varia de R$ 100 a R$ 800 dependendo da instituição.
+                  Permitida pelo BACEN.</span
+                ></span
+              >
+            </div>
+          </div>
+          <div class="toggle-right">
+            <input type="number" id="v-cad" value="350" /><input
+              type="checkbox"
+              id="c-cad"
+              checked
+            />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              Registro de contrato
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Taxa cobrada pelo DETRAN para registrar a alienação do
+                  veículo ao banco. Varia por estado — em SP gira em torno de R$
+                  120.</span
+                ></span
+              >
+            </div>
+          </div>
+          <div class="toggle-right">
+            <input type="number" id="v-reg" value="120" /><input
+              type="checkbox"
+              id="c-reg"
+              checked
+            />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              Seguro prestamista
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Seguro que quita as parcelas em caso de morte ou invalidez.
+                  Opcional mas frequentemente embutido sem destaque. Calculado
+                  como % ao mês sobre o saldo devedor.</span
+                ></span
+              >
+            </div>
+            <div class="toggle-desc">% a.m. sobre saldo devedor</div>
+          </div>
+          <div class="toggle-right">
+            <input type="number" id="v-seg" value="0.08" step="0.01" /><input
+              type="checkbox"
+              id="c-seg"
+            />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              Rastreador veicular
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Algumas financeiras exigem instalação de rastreador como
+                  condição do financiamento. Mensalidade cobrada separadamente,
+                  mas faz parte do custo real do negócio.</span
+                ></span
+              >
+            </div>
+            <div class="toggle-desc">Mensalidade (R$/mês)</div>
+          </div>
+          <div class="toggle-right">
+            <input type="number" id="v-ras" value="49.90" /><input
+              type="checkbox"
+              id="c-ras"
+            />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              IPVA
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Imposto estadual anual sobre o veículo. Quando embutido no
+                  financiamento, o banco adianta o pagamento e você paga com
+                  juros em cima. Selecione seu estado para calcular
+                  automaticamente.</span
+                ></span
+              >
+            </div>
+            <div class="toggle-desc">
+              Selecione o estado ou informe manualmente
+            </div>
+            <div class="ipva-block" id="ipva-block" style="display: none">
+              <div class="ipva-row">
+                <select
+                  class="ipva-select"
+                  id="ipva-estado"
+                  onchange="onIpvaEstado()"
+                >
+                  <option value="">— selecione o estado —</option>
+                  <option value="AC">AC — Acre (2%)</option>
+                  <option value="AL">AL — Alagoas (2,5%)</option>
+                  <option value="AM">AM — Amazonas (3%)</option>
+                  <option value="AP">AP — Amapá (3%)</option>
+                  <option value="BA">BA — Bahia (3%)</option>
+                  <option value="CE">CE — Ceará (3%)</option>
+                  <option value="DF">DF — Distrito Federal (2,5%)</option>
+                  <option value="ES">ES — Espírito Santo (2%)</option>
+                  <option value="GO">GO — Goiás (3%)</option>
+                  <option value="MA">MA — Maranhão (2,5%)</option>
+                  <option value="MG">MG — Minas Gerais (4%)</option>
+                  <option value="MS">MS — Mato Grosso do Sul (3%)</option>
+                  <option value="MT">MT — Mato Grosso (3%)</option>
+                  <option value="PA">PA — Pará (2,5%)</option>
+                  <option value="PB">PB — Paraíba (2,5%)</option>
+                  <option value="PE">PE — Pernambuco (3%)</option>
+                  <option value="PI">PI — Piauí (2,5%)</option>
+                  <option value="PR">PR — Paraná (1,9%)</option>
+                  <option value="RJ">RJ — Rio de Janeiro (4%)</option>
+                  <option value="RN">RN — Rio Grande do Norte (3%)</option>
+                  <option value="RO">RO — Rondônia (3%)</option>
+                  <option value="RR">RR — Roraima (3%)</option>
+                  <option value="RS">RS — Rio Grande do Sul (3%)</option>
+                  <option value="SC">SC — Santa Catarina (2%)</option>
+                  <option value="SE">SE — Sergipe (2,5%)</option>
+                  <option value="SP">SP — São Paulo (4%)</option>
+                  <option value="TO">TO — Tocantins (2%)</option>
+                  <option value="custom">✏️ Personalizado</option>
+                </select>
+                <input
+                  type="number"
+                  class="ipva-custom"
+                  id="ipva-custom-val"
+                  placeholder="R$ anual"
+                  step="10"
+                  style="display: none"
+                  oninput="onIpvaCustom()"
+                />
+              </div>
+              <div class="ipva-preview" id="ipva-preview"></div>
+              <div class="ipva-meses-row">
+                <span class="ipva-meses-label">Meses já decorridos:</span>
+                <input
+                  type="number"
+                  class="ipva-meses-input"
+                  id="ipva-meses"
+                  placeholder="—"
+                  min="0"
+                  max="11"
+                  oninput="onIpvaMeses()"
+                />
+                <span class="ipva-meses-hint" id="ipva-meses-hint"
+                  >100% do IPVA</span
+                >
+              </div>
+            </div>
+          </div>
+          <div
+            class="toggle-right"
+            style="align-self: flex-start; margin-top: 2px"
+          >
+            <input type="checkbox" id="c-ipv" onchange="onIpvaToggle()" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-name">
+              Outros custos
+              <span class="tip-wrap"
+                ><span class="tip-icon">?</span
+                ><span class="tip-box"
+                  >Qualquer tarifa não listada: vistoria, despachante,
+                  licenciamento, etc. Informe o valor total único.</span
+                ></span
+              >
+            </div>
+            <div class="toggle-desc">Tarifas não listadas acima</div>
+          </div>
+          <div class="toggle-right">
+            <input type="number" id="v-out" value="0" /><input
+              type="checkbox"
+              id="c-out"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" style="display: none">
+        <div class="section-sep">resultado</div>
+        <div class="metric-grid" id="m-grid"></div>
+        <div class="card anim">
+          <div class="card-title">composição do custo total</div>
+          <div id="b-list"></div>
+          <div class="breakdown-total-row">
+            <span>Total pago</span><span id="b-total">—</span>
+          </div>
+        </div>
+        <div class="card anim anim-d1">
+          <div class="card-title">distribuição visual</div>
+          <div class="chart-area">
+            <canvas
+              id="cetChart"
+              role="img"
+              aria-label="Gráfico de composição do custo total do financiamento"
+            ></canvas>
+          </div>
+          <div class="legend-wrap" id="c-legend"></div>
+        </div>
+        <div id="verdict-box" class="anim anim-d2"></div>
+
+        <button class="pdf-btn" onclick="exportPDF()">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="12" y1="18" x2="12" y2="12" />
+            <line x1="9" y1="15" x2="15" y2="15" />
+          </svg>
+          EXPORTAR SIMULAÇÃO EM PDF
+        </button>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+      // ── IPVA ─────────────────────────────────────────────────────────────────────
+      const ALIQUOTAS = {
+        AC: 0.02,
+        AL: 0.025,
+        AM: 0.03,
+        AP: 0.03,
+        BA: 0.03,
+        CE: 0.03,
+        DF: 0.025,
+        ES: 0.02,
+        GO: 0.03,
+        MA: 0.025,
+        MG: 0.04,
+        MS: 0.03,
+        MT: 0.03,
+        PA: 0.025,
+        PB: 0.025,
+        PE: 0.03,
+        PI: 0.025,
+        PR: 0.019,
+        RJ: 0.04,
+        RN: 0.03,
+        RO: 0.03,
+        RR: 0.03,
+        RS: 0.03,
+        SC: 0.02,
+        SE: 0.025,
+        SP: 0.04,
+        TO: 0.02,
+      };
+      function getIpvaValor() {
+        if (!document.getElementById("c-ipv").checked) return 0;
+        const estado = document.getElementById("ipva-estado").value;
+        const mesesStr = document.getElementById("ipva-meses").value;
+        const meses = mesesStr !== "" ? parseInt(mesesStr) : 0;
+        const prop = Math.max(0, Math.min(12, 12 - meses)) / 12;
+        const vv = parseFloat(document.getElementById("f-vv").value) || 0;
+        if (estado === "custom") {
+          const v =
+            parseFloat(document.getElementById("ipva-custom-val").value) || 0;
+          return v * prop;
+        }
+        if (estado && ALIQUOTAS[estado]) return vv * ALIQUOTAS[estado] * prop;
+        return 0;
+      }
+      function updateIpvaPreview() {
+        const estado = document.getElementById("ipva-estado").value;
+        const mesesStr = document.getElementById("ipva-meses").value;
+        const meses = mesesStr !== "" ? parseInt(mesesStr) : 0;
+        const prop = Math.max(0, Math.min(12, 12 - meses)) / 12;
+        const vv = parseFloat(document.getElementById("f-vv").value) || 0;
+        const hint = document.getElementById("ipva-meses-hint");
+        hint.innerHTML =
+          !mesesStr || meses === 0
+            ? "<span>100%</span> do IPVA anual"
+            : `<span>${(prop * 100).toFixed(0)}%</span> (${12 - meses} meses restantes)`;
+        const prev = document.getElementById("ipva-preview");
+        if (estado && estado !== "custom" && ALIQUOTAS[estado]) {
+          const anual = vv * ALIQUOTAS[estado];
+          const final = anual * prop;
+          prev.innerHTML = `Alíquota <span>${(ALIQUOTAS[estado] * 100).toFixed(1)}%</span> → anual <span>${fmt(anual)}</span> → embutido <span>${fmt(final)}</span>`;
+        } else if (estado === "custom") {
+          const anual =
+            parseFloat(document.getElementById("ipva-custom-val").value) || 0;
+          prev.innerHTML = `Valor anual <span>${fmt(anual)}</span> → embutido <span>${fmt(anual * prop)}</span>`;
+        } else {
+          prev.innerHTML = "";
+        }
+      }
+      function onIpvaToggle() {
+        document.getElementById("ipva-block").style.display =
+          document.getElementById("c-ipv").checked ? "flex" : "none";
+        updateIpvaPreview();
+        run();
+      }
+      function onIpvaEstado() {
+        document.getElementById("ipva-custom-val").style.display =
+          document.getElementById("ipva-estado").value === "custom"
+            ? "block"
+            : "none";
+        updateIpvaPreview();
+        run();
+      }
+      function onIpvaCustom() {
+        updateIpvaPreview();
+        run();
+      }
+      function onIpvaMeses() {
+        updateIpvaPreview();
+        run();
+      }
+
+      // ── CORE ──────────────────────────────────────────────────────────────────────
+      const S = {
+        vv: 60000,
+        en: 12000,
+        fi: null,
+        tx: 1.49,
+        np: null,
+        pa: null,
+      };
+      let chartInst = null;
+      let lastResult = null; // para o PDF
+
+      const fmt = (v) =>
+        v.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+          minimumFractionDigits: 2,
+        });
+      const pct = (v, d = 2) => v.toFixed(d);
+      function price(pv, i, n) {
+        if (i === 0) return pv / n;
+        return (pv * (i * Math.pow(1 + i, n))) / (Math.pow(1 + i, n) - 1);
+      }
+      function tirMensal(flows) {
+        let r = 0.01;
+        for (let k = 0; k < 2000; k++) {
+          let f = 0,
+            df = 0;
+          for (let t = 0; t < flows.length; t++) {
+            const d = Math.pow(1 + r, t);
+            f += flows[t] / d;
+            df += (-t * flows[t]) / (d * (1 + r));
+          }
+          const s = f / df;
+          r -= s;
+          if (Math.abs(s) < 1e-10) break;
+        }
+        return r;
+      }
+      function calcIOF(fin, n) {
+        let iof = fin * 0.0038;
+        for (let i = 1; i <= n; i++)
+          iof += (((fin * (n - i + 1)) / n) * 0.000082 * 30) / n;
+        return iof;
+      }
+      function solve(s) {
+        let { vv, en, fi, tx, np, pa } = s;
+        if (fi == null && vv != null && en != null) fi = vv - en;
+        else if (vv == null && fi != null && en != null) vv = fi + en;
+        else if (en == null && fi != null && vv != null) en = vv - fi;
+        const i = tx != null ? tx / 100 : null;
+        if (fi != null && np != null && i != null && pa == null)
+          pa = price(fi, i, np);
+        else if (fi != null && pa != null && i != null && np == null) {
+          let best = null,
+            bd = Infinity;
+          for (let n_ = 1; n_ <= 84; n_++) {
+            const d = Math.abs(price(fi, i, n_) - pa);
+            if (d < bd) {
+              bd = d;
+              best = n_;
+            }
+          }
+          if (bd / pa < 0.02) np = best;
+        } else if (fi != null && np != null && pa != null && i == null) {
+          const flows = [-fi, ...Array(np).fill(pa)];
+          tx = tirMensal(flows) * 100;
+        }
+        if (fi == null || np == null || pa == null) return null;
+        return { vv, en, fi, tx, np, pa };
+      }
+      function setBadge(id, isUser) {
+        const b = document.getElementById("b-" + id),
+          inp = document.getElementById("f-" + id);
+        if (!b) return;
+        if (isUser) {
+          b.textContent = "fixado";
+          b.className = "badge badge-user";
+          inp.classList.remove("computed");
+        } else {
+          b.textContent = "calculado";
+          b.className = "badge badge-auto";
+          inp.classList.add("computed");
+        }
+      }
+      function run() {
+        const res = solve({ ...S });
+        ["vv", "en", "fi", "tx", "np", "pa"].forEach((k) => {
+          if (S[k] === null) {
+            setBadge(k, false);
+            document.getElementById("f-" + k).value =
+              res && res[k] != null ? parseFloat(res[k].toFixed(2)) : "";
+          }
+        });
+        const hint = document.getElementById("hint-box"),
+          pill = document.getElementById("resumo-pill");
+        if (!res) {
+          const names = {
+            vv: "veículo",
+            en: "entrada",
+            fi: "financiado",
+            tx: "taxa",
+            np: "parcelas",
+            pa: "parcela",
+          };
+          const missing = ["vv", "en", "fi", "tx", "np", "pa"].filter(
+            (k) => S[k] === null,
+          );
+          hint.textContent =
+            missing.length > 0 && missing.length < 6
+              ? "› aguardando: " + missing.map((k) => names[k]).join(", ")
+              : "";
+          pill.style.display = "none";
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("iof-val").textContent = "—";
+          lastResult = null;
+          return;
+        }
+        hint.textContent = "";
+        const { fi, np, pa, tx } = res;
+        const iof = document.getElementById("c-iof").checked
+          ? calcIOF(fi, np)
+          : 0;
+        document.getElementById("iof-val").textContent = fmt(iof);
+        const ipva = getIpvaValor();
+        const custoUnico =
+          (document.getElementById("c-cad").checked
+            ? +document.getElementById("v-cad").value || 0
+            : 0) +
+          (document.getElementById("c-reg").checked
+            ? +document.getElementById("v-reg").value || 0
+            : 0) +
+          iof +
+          ipva +
+          (document.getElementById("c-out").checked
+            ? +document.getElementById("v-out").value || 0
+            : 0);
+        const totalP = pa * np,
+          totalG = totalP + custoUnico;
+        document.getElementById("r-parcelas").textContent = np + "x " + fmt(pa);
+        document.getElementById("r-total-parcelas").textContent = fmt(totalP);
+        document.getElementById("r-total-geral").textContent = fmt(totalG);
+        pill.style.display = "flex";
+        updateIpvaPreview();
+        renderDash(fi, np, pa, tx, iof, ipva);
+      }
+
+      const COLORS = [
+        "#C8F04A",
+        "#FF5E5E",
+        "#FFB347",
+        "#60A8F0",
+        "#CF7AFF",
+        "#4AFFA0",
+        "#FF8C6B",
+        "#7AB8FF",
+      ];
+      function renderDash(fi, np, pa, txDecl, iof, ipva) {
+        const items = [];
+        const totalP = pa * np;
+        items.push({ nome: "Parcelas", valor: totalP, cor: COLORS[0] });
+        let unicos = 0,
+          mensais = 0;
+        if (iof > 0) {
+          unicos += iof;
+          items.push({ nome: "IOF", valor: iof, cor: COLORS[1] });
+        }
+        if (document.getElementById("c-cad").checked) {
+          const v = +document.getElementById("v-cad").value || 0;
+          unicos += v;
+          if (v) items.push({ nome: "Cadastro", valor: v, cor: COLORS[2] });
+        }
+        if (document.getElementById("c-reg").checked) {
+          const v = +document.getElementById("v-reg").value || 0;
+          unicos += v;
+          if (v) items.push({ nome: "Registro", valor: v, cor: COLORS[3] });
+        }
+        if (document.getElementById("c-seg").checked) {
+          const ts = (+document.getElementById("v-seg").value || 0) / 100;
+          let tot = 0;
+          for (let i = 1; i <= np; i++) tot += ((fi * (np - i + 1)) / np) * ts;
+          mensais += tot;
+          items.push({
+            nome: "Seguro prestamista",
+            valor: tot,
+            cor: COLORS[4],
+          });
+        }
+        if (document.getElementById("c-ras").checked) {
+          const v = (+document.getElementById("v-ras").value || 0) * np;
+          mensais += v;
+          items.push({ nome: "Rastreador", valor: v, cor: COLORS[5] });
+        }
+        if (ipva > 0) {
+          unicos += ipva;
+          items.push({ nome: "IPVA", valor: ipva, cor: COLORS[6] });
+        }
+        if (document.getElementById("c-out").checked) {
+          const v = +document.getElementById("v-out").value || 0;
+          unicos += v;
+          if (v) items.push({ nome: "Outros", valor: v, cor: COLORS[7] });
+        }
+        const totalCustos = unicos + mensais,
+          totalPago = totalP + totalCustos;
+        const flows = [-(fi - unicos)];
+        for (let k = 0; k < np; k++) {
+          let pm = pa;
+          if (document.getElementById("c-seg").checked)
+            pm +=
+              (((fi * (np - k)) / np) *
+                (+document.getElementById("v-seg").value || 0)) /
+              100;
+          if (document.getElementById("c-ras").checked)
+            pm += +document.getElementById("v-ras").value || 0;
+          flows.push(pm);
+        }
+        const tirR = tirMensal(flows),
+          cetAno = (Math.pow(1 + tirR, 12) - 1) * 100;
+        const txD = txDecl != null ? txDecl / 100 : tirR,
+          diff = tirR - txD;
+        const tc = diff > 0.005 ? "c-danger" : diff > 0.001 ? "c-warn" : "c-ok";
+
+        // save for PDF
+        lastResult = {
+          fi,
+          np,
+          pa,
+          txDecl,
+          iof,
+          ipva,
+          items,
+          totalP,
+          totalCustos,
+          totalPago,
+          tirR,
+          cetAno,
+          txD,
+          diff,
+        };
+
+        document.getElementById("m-grid").innerHTML = `
+    <div class="metric"><div class="metric-label">Taxa real (TIR)</div><div class="metric-value ${tc}">${pct(tirR * 100, 3)}</div><div class="metric-sub">declarada: ${pct(txD * 100, 2)}</div></div>
+    <div class="metric"><div class="metric-label">CET ao ano</div><div class="metric-value c-danger">${pct(cetAno, 2)}</div><div class="metric-sub">custo efetivo total</div></div>
+    <div class="metric"><div class="metric-label">Total pago</div><div class="metric-value c-accent">${fmt(totalPago)}</div><div class="metric-sub">${fmt(totalP)} parcelas</div></div>
+    <div class="metric"><div class="metric-label">Encargos</div><div class="metric-value c-warn">${fmt(totalPago - fi)}</div><div class="metric-sub">${pct(((totalPago - fi) / fi) * 100, 1)} sobre financiado</div></div>
+  `;
+        document.getElementById("b-list").innerHTML = items
+          .map(
+            (it) =>
+              `<div class="breakdown-row"><span class="breakdown-name"><span class="breakdown-dot" style="background:${it.cor}"></span>${it.nome}</span><span class="breakdown-val">${fmt(it.valor)}</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${((it.valor / totalPago) * 100).toFixed(1)}%;background:${it.cor}"></div></div>`,
+          )
+          .join("");
+        document.getElementById("b-total").textContent = fmt(totalPago);
+        if (chartInst) chartInst.destroy();
+        const ctx = document.getElementById("cetChart").getContext("2d");
+        chartInst = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: items.map((i) => i.nome),
+            datasets: [
+              {
+                data: items.map((i) => i.valor),
+                backgroundColor: items.map((i) => i.cor),
+                borderWidth: 0,
+                hoverOffset: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) =>
+                    " " +
+                    fmt(c.parsed) +
+                    " (" +
+                    pct((c.parsed / totalPago) * 100, 1) +
+                    ")",
+                },
+              },
+            },
+          },
+        });
+        document.getElementById("c-legend").innerHTML = items
+          .map(
+            (i) =>
+              `<span class="legend-item"><span class="legend-dot" style="background:${i.cor}"></span>${i.nome} — ${pct((i.valor / totalPago) * 100, 1)}</span>`,
+          )
+          .join("");
+        let vc, vm;
+        if (diff > 0.005) {
+          vc = "bad";
+          vm = `<strong>Alerta:</strong> Taxa real ${pct(tirR * 100, 3)} a.m. é ${pct(diff * 100, 3)} p.p. acima da declarada. Custos ocultos: ${fmt(totalCustos)}.`;
+        } else if (diff > 0.001) {
+          vc = "warn";
+          vm = `<strong>Atenção:</strong> Diferença de ${pct(diff * 100, 3)} p.p. entre taxa declarada e real. Detalhe os ${fmt(totalCustos)} em encargos.`;
+        } else {
+          vc = "ok";
+          vm = `<strong>Dentro do esperado.</strong> CET anual de ${pct(cetAno, 2)}. Proposta transparente.`;
+        }
+        document.getElementById("verdict-box").innerHTML =
+          `<div class="verdict ${vc}">${vm}</div>`;
+        document.getElementById("dashboard").style.display = "block";
+      }
+
+      // ── EXPORT PDF ────────────────────────────────────────────────────────────────
+      function exportPDF() {
+        if (!lastResult) {
+          alert("Calcule uma simulacao antes de exportar.");
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const W = 210, M = 18;
+        let y = 0;
+
+        // paleta fixa — fundo branco, texto sempre escuro
+        const C = {
+          preto:    "#111111",
+          escuro:   "#333333",
+          medio:    "#666666",
+          claro:    "#999999",
+          linha:    "#DDDDDD",
+          fundo:    "#F5F5F5",
+          branco:   "#FFFFFF",
+          // veredicto
+          alertaBg: "#FFF0F0", alertaBorda: "#CC3333", alertaTxt: "#CC3333",
+          atencBg:  "#FFF8EC", atencBorda:  "#CC7700", atencTxt:  "#CC7700",
+          okBg:     "#F0FFF6", okBorda:     "#1A8A4A", okTxt:     "#1A8A4A",
+        };
+
+        // helpers
+        const txt = (t, x, ty, size, color, style = "normal") => {
+          doc.setFontSize(size); doc.setTextColor(color);
+          doc.setFont("helvetica", style); doc.text(String(t), x, ty);
+        };
+        const txtR = (t, x, ty, size, color, style = "normal") => {
+          doc.setFontSize(size); doc.setTextColor(color);
+          doc.setFont("helvetica", style); doc.text(String(t), x, ty, { align: "right" });
+        };
+        const rect = (x, ry, w, h, fill) => {
+          doc.setFillColor(fill); doc.rect(x, ry, w, h, "F");
+        };
+        const line = (x1, y1, x2, y2, color = C.linha) => {
+          doc.setDrawColor(color); doc.setLineWidth(0.2); doc.line(x1, y1, x2, y2);
+        };
+
+        // ── HEADER — faixa cinza clara com título escuro ──
+        rect(0, 0, W, 32, C.fundo);
+        line(0, 32, W, 32, C.linha);
+        txt("SIMULACAO DE FINANCIAMENTO", M, 11, 7, C.claro, "bold");
+        txt("Custo Efetivo Total (CET)", M, 23, 16, C.preto, "bold");
+        const now = new Date().toLocaleString("pt-BR", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit",
+        });
+        txtR("Gerado em " + now, W - M, 23, 7, C.claro);
+        y = 42;
+
+        // ── DADOS DO FINANCIAMENTO ──
+        const vv = parseFloat(document.getElementById("f-vv").value) || 0;
+        const en = parseFloat(document.getElementById("f-en").value) || 0;
+        const { fi, np, pa, tirR, cetAno, txD, totalP, totalCustos, totalPago, items, diff } = lastResult;
+
+        txt("DADOS DO FINANCIAMENTO", M, y, 8, C.claro, "bold");
+        y += 4; line(M, y, W - M, y); y += 6;
+
+        const col1x = M, col1vx = M + 34, col2x = W / 2 + 4, col2vx = W / 2 + 36;
+        const dataRows = [
+          ["Valor do veiculo", fmt(vv),                    "Valor financiado",  fmt(fi)],
+          ["Entrada",          fmt(en),                    "N. de parcelas",    np + "x"],
+          ["Taxa declarada",   pct(txD * 100, 2) + " a.m.", "Valor da parcela", fmt(pa)],
+        ];
+        dataRows.forEach(row => {
+          txt(row[0], col1x,  y, 8, C.medio);  txt(row[1], col1vx, y, 8, C.preto, "bold");
+          txt(row[2], col2x,  y, 8, C.medio);  txt(row[3], col2vx, y, 8, C.preto, "bold");
+          y += 7;
+        });
+        y += 5;
+
+        // ── MÉTRICAS — 4 cards com fundo cinza claro ──
+        const mw = (W - M * 2) / 4, mh = 22;
+        const tirColor = diff > 0.005 ? C.alertaTxt : diff > 0.001 ? C.atencTxt : C.okTxt;
+        const metrics = [
+          { label: "Taxa real (TIR)", value: pct(tirR * 100, 3), color: tirColor    },
+          { label: "CET ao ano",      value: pct(cetAno, 2),      color: C.alertaTxt },
+          { label: "Total pago",      value: fmt(totalPago),       color: C.preto     },
+          { label: "Encargos",        value: fmt(totalPago - fi),  color: C.atencTxt  },
+        ];
+        metrics.forEach((m, i) => {
+          const mx = M + i * mw;
+          rect(mx, y, mw - 2, mh, C.fundo);
+          doc.setDrawColor(C.linha); doc.setLineWidth(0.2); doc.rect(mx, y, mw - 2, mh);
+          txt(m.label, mx + 3, y + 7,  7, C.claro);
+          txt(m.value, mx + 3, y + 16, 9, m.color, "bold");
+        });
+        y += mh + 10;
+
+        // ── COMPOSIÇÃO DO CUSTO TOTAL ──
+        txt("COMPOSICAO DO CUSTO TOTAL", M, y, 8, C.claro, "bold");
+        y += 4; line(M, y, W - M, y); y += 7;
+
+        items.forEach(it => {
+          const porcentagem = pct((it.valor / totalPago) * 100, 1);
+          const valor = fmt(it.valor);
+
+          // dot colorido (única cor viva no item)
+          doc.setFillColor(it.cor);
+          doc.circle(M + 2, y - 1.5, 1.8, "F");
+
+          txt(it.nome,     M + 6,      y, 8, C.escuro);
+          txtR(porcentagem, W - M - 24, y, 8, C.medio);
+          txtR(valor,       W - M,      y, 8, C.preto, "bold");
+
+          // barra colorida + fundo cinza
+          y += 3;
+          const barMax = W - M * 2;
+          const barW   = barMax * (it.valor / totalPago);
+          rect(M,        y, barW,          3, it.cor);   // barra colorida
+          rect(M + barW, y, barMax - barW, 3, "#E8E8E8"); // fundo da barra
+          y += 6;
+          line(M, y, W - M, y, "#EEEEEE");
+          y += 5;
+        });
+
+        // total
+        line(M, y, W - M, y, C.escuro); y += 1;
+        txt("TOTAL PAGO", M, y + 6, 9, C.preto, "bold");
+        txtR(fmt(totalPago), W - M, y + 6, 9, C.preto, "bold");
+        y += 16;
+
+        // ── VEREDICTO ──
+        const vBg     = diff > 0.005 ? C.alertaBg  : diff > 0.001 ? C.atencBg  : C.okBg;
+        const vBorda  = diff > 0.005 ? C.alertaBorda: diff > 0.001 ? C.atencBorda: C.okBorda;
+        const vTxt    = diff > 0.005 ? C.alertaTxt : diff > 0.001 ? C.atencTxt : C.okTxt;
+        const vLabel  = diff > 0.005 ? "ALERTA"    : diff > 0.001 ? "ATENCAO"  : "OK";
+        const vMsg    = diff > 0.005
+          ? "Taxa real " + pct(tirR*100,3) + " a.m. - " + pct(diff*100,3) + " p.p. acima da declarada. Revise os encargos."
+          : diff > 0.001
+          ? "Diferenca de " + pct(diff*100,3) + " p.p. entre taxa declarada e real. Solicite detalhamento."
+          : "CET anual de " + pct(cetAno,2) + ". Proposta dentro do esperado.";
+
+        rect(M, y, W - M * 2, 18, vBg);
+        doc.setDrawColor(vBorda); doc.setLineWidth(0.2); doc.rect(M, y, W - M * 2, 18);
+        doc.setLineWidth(1.2); doc.line(M, y, M, y + 18); doc.setLineWidth(0.2);
+        txt(vLabel, M + 5, y + 7,  8, vTxt, "bold");
+        txt(vMsg,   M + 5, y + 14, 7, C.escuro);
+        y += 26;
+
+        // ── RODAPÉ ──
+        line(M, y, W - M, y, C.linha); y += 5;
+        txt("Este documento e uma simulacao informativa. Consulte sempre o contrato oficial do banco.", M, y, 6.5, C.claro);
+        txtR("calculadora-cet.vercel.app", W - M, y, 6.5, C.claro);
+
+        doc.save("simulacao-cet-" + new Date().toISOString().slice(0, 10) + ".pdf");
+      }
+
+      // wiring
+      ["vv", "en", "fi", "tx", "np", "pa"].forEach((k) => {
+        document.getElementById("f-" + k).addEventListener("input", (e) => {
+          const raw = e.target.value.trim();
+          S[k] = raw === "" ? null : parseFloat(raw);
+          setBadge(k, S[k] !== null);
+          run();
+        });
+      });
+      [
+        "c-iof",
+        "c-cad",
+        "c-reg",
+        "c-seg",
+        "c-ras",
+        "c-out",
+        "v-cad",
+        "v-reg",
+        "v-seg",
+        "v-ras",
+        "v-out",
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("change", run);
+          el.addEventListener("input", run);
+        }
+      });
+      function clearF(k) {
+        S[k] = null;
+        document.getElementById("f-" + k).value = "";
+        setBadge(k, false);
+        run();
+      }
+      ["vv", "en", "fi", "tx", "np", "pa"].forEach((k) =>
+        setBadge(k, S[k] !== null),
+      );
+      run();
+    </script>
+  </body>
+</html>
